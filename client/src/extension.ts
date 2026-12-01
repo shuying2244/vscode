@@ -12,11 +12,24 @@ import { registerDebugAdapterDescriptorFactory } from './debugger';
 let client: LanguageClient;
 let restarting = false;
 
+function isDisposedConnection(data: unknown): boolean {
+    const message = data instanceof Error ? data.message : String(data ?? '');
+    return message.includes('Connection got disposed');
+}
+
 async function restartServer(): Promise<void> {
     if (!client || restarting) {
         return;
     }
     restarting = true;
+    const reportError = client.error.bind(client);
+    // 停连接时，未完成的请求会被取消。这不是失败，不提示用户。
+    client.error = (message, data, showNotification) => {
+        if (isDisposedConnection(data)) {
+            return;
+        }
+        reportError(message, data, showNotification);
+    };
     try {
         if (client.needsStop()) {
             await client.stop();
@@ -28,6 +41,7 @@ async function restartServer(): Promise<void> {
         const message = error instanceof Error ? error.message : String(error);
         window.showErrorMessage('重启 Erlang 语言服务失败: ' + message);
     } finally {
+        client.error = reportError;
         restarting = false;
     }
 }

@@ -39,13 +39,13 @@
   "onEnterRules": [
     {
       // Dedent after ";" or "."
-      "beforeText": "^((?!%).)*[;.]",
+      "beforeText": "^(|((?!%).)*[;.]\\s*)$",
       "action": {
         "indent": "outdent"
       }
     },
     // Inside a comment, pressing enter should insert comment markers (%) as
-    // appropriate. These three rules do just that.
+    // appropriate. These two rules do just that.
     {
       "beforeText": "^\\s*%%%",
       "action": {
@@ -54,17 +54,10 @@
       }
     },
     {
-      "beforeText": "^\\s*%%",
+      "beforeText": "^\\s*%% \\s+",
       "action": {
         "indent": "none",
-        "appendText": "%% "
-      }
-    },
-    {
-      "beforeText": "^\\s*%",
-      "action": {
-        "indent": "none",
-        "appendText": "% "
+        "appendText": "%%  "
       }
     }
   ]
